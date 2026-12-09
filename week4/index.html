@@ -627,6 +627,40 @@ evaluate the selected model on the test set</code></pre>
           </div>
         </div>
 
+        <div class="solution" data-target='collapse'>
+          <div class="solution__header">
+            <a data-toggle="collapse" class="solution__toggle">
+              <i class="fa fa-magic solution__icon"></i>
+              <h1 class="solution__heading">Example solution</h1>
+
+              <i class="fa fa-caret-down solution__arrow"></i>
+            </a>
+          </div>
+          <div class="collapse">
+            <div class="solution__body">
+
+              <p><i>Random start weights make screenshots differ; check the descriptions.</i></p>
+
+              <p>
+                <b>1 neuron:</b> fails. One neuron draws one straight line, and no line
+                separates the inner circle from the ring. Test loss stays &asymp; 0.5 (guessing).
+              </p>
+
+              <p>
+                <b>3 neurons:</b> works. Three lines combine into a closed shape around
+                the inner circle; test loss drops close to 0.
+              </p>
+
+              <p>
+                <b>+ second layer (2 neurons):</b> about the same result, maybe a smoother
+                boundary or slower training. One layer is already enough for this easy
+                data, so depth adds little.
+              </p>
+
+            </div>
+          </div>
+        </div>
+
         <!-- Exercise 4.4 -->
         <div class="exercise">
           <div class="exercise__header">
@@ -678,6 +712,51 @@ evaluate the selected model on the test set</code></pre>
                 Keep screenshots of your experiments with the "Spirals" dataset and different network configurations.
                 Briefly describe (2-3 sentences) how changing the activation function, learning rate, and regularization
                 influenced the network's performance.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="solution" data-target='collapse'>
+          <div class="solution__header">
+            <a data-toggle="collapse" class="solution__toggle">
+              <i class="fa fa-magic solution__icon"></i>
+              <h1 class="solution__heading">Example solution</h1>
+
+              <i class="fa fa-caret-down solution__arrow"></i>
+            </a>
+          </div>
+          <div class="collapse">
+            <div class="solution__body">
+
+              <p><i>No single exact answer; accept well-argued results backed by screenshots.</i></p>
+
+              <p>
+                <b>Spirals:</b> 1 layer &times; 4 neurons fails (test loss &asymp; 0.5).
+                Typically <b>2&ndash;3 hidden layers of 6&ndash;8 neurons</b> are needed
+                (inputs x<sub>1</sub>, x<sub>2</sub> only), trained ~1000 epochs. The arms
+                wind around each other, so the network needs many lines combined in several
+                steps. With extra input features (x<sup>2</sup>, sin x) a much smaller
+                network works; also correct.
+              </p>
+
+              <p>
+                <b>Activation:</b> tanh gives smooth curved boundaries; ReLU gives
+                piecewise-straight, sometimes jagged ones and often learns faster at first.
+              </p>
+
+              <p>
+                <b>Learning rate:</b> 0.01 slow but stable; 0.1 fast and stable; 3 too large:
+                the boundary flickers and loss stays high, because each step jumps over the
+                good solution.
+              </p>
+
+              <p>
+                <b>L2 regularization:</b> penalises large weights, so the boundary gets
+                smoother. A small rate (0.001) removes small wiggles (visible best with
+                Noise &gt; 0). A large rate (&ge; 0.01) underfits the spiral: the boundary
+                becomes a few blobs and loss rises.
+              </p>
+
             </div>
           </div>
         </div>
@@ -779,6 +858,73 @@ print("Validation accuracy:", clf.score(X_val, y_val))
           </div>
         </div>
 
+        <div class="solution" data-target='collapse'>
+          <div class="solution__header">
+            <a data-toggle="collapse" class="solution__toggle">
+              <i class="fa fa-magic solution__icon"></i>
+              <h1 class="solution__heading">Example solution</h1>
+
+              <i class="fa fa-caret-down solution__arrow"></i>
+            </a>
+          </div>
+          <div class="collapse">
+            <div class="solution__body">
+
+              <pre>
+from sklearn.datasets import fetch_openml
+from sklearn.model_selection import train_test_split
+from sklearn.neural_network import MLPClassifier
+
+X, y = fetch_openml("mnist_784", version=1, return_X_y=True, as_frame=False, parser="liac-arff")
+X = X.astype("float32") / 255.0
+X_small, _, y_small, _ = train_test_split(X, y, train_size=10000, stratify=y, random_state=1)
+X_dev, X_test, y_dev, y_test = train_test_split(X_small, y_small, test_size=0.2,
+                                                stratify=y_small, random_state=1)
+X_train, X_val, y_train, y_val = train_test_split(X_dev, y_dev, test_size=0.2,
+                                                  stratify=y_dev, random_state=1)
+
+for layers, epochs in [((40,), 8), ((10,), 8), ((100, 50), 8), ((40,), 50)]:
+    clf = MLPClassifier(hidden_layer_sizes=layers, max_iter=epochs,
+                        solver="sgd", learning_rate_init=0.2, random_state=1)
+    clf.fit(X_train, y_train)
+    print(layers, epochs, "validation accuracy:", clf.score(X_val, y_val))
+
+# Chosen using validation only: (40,) with 50 epochs
+best = MLPClassifier(hidden_layer_sizes=(40,), max_iter=50,
+                     solver="sgd", learning_rate_init=0.2, random_state=1)
+best.fit(X_train, y_train)
+print("Final test accuracy:", best.score(X_test, y_test))
+</pre>
+
+              <table class="table">
+                <tr><th>Hidden layers</th><th>max_iter</th><th>Validation acc.</th><th>Training acc.</th></tr>
+                <tr><td>(40,) baseline</td><td>8</td><td>0.933</td><td>0.991</td></tr>
+                <tr><td>(10,)</td><td>8</td><td>0.897</td><td>0.944</td></tr>
+                <tr><td>(100, 50)</td><td>8</td><td>0.941</td><td>0.996</td></tr>
+                <tr><td>(40,)</td><td>50</td><td>0.941</td><td>1.000</td></tr>
+              </table>
+
+              <ul>
+                <li><b>(10,) hurt most</b> (&minus;3.5 points): too few neurons, so the network
+                  underfits (training accuracy only 94%).</li>
+                <li><b>(100, 50) and 50 epochs helped most</b>, about equally (+1 point).</li>
+                <li>Gains are small because training accuracy is already 99&ndash;100%: the
+                  network almost memorises the 6400 training images.</li>
+              </ul>
+
+              <p>
+                <b>Final test accuracy: 0.955.</b> (100, 50) is an equally valid choice.
+                The test set is used once, after choosing.
+              </p>
+
+              <p><i>Convergence warnings at 8 epochs are expected. Students' numbers may
+                differ slightly by library version; check the trend and that the test set
+                is used only once.</i></p>
+
+            </div>
+          </div>
+        </div>
+
         <!-- New exercise: NN Slot A, Priority 1 -->
 
         <div class="exercise">
@@ -826,6 +972,62 @@ model = tf.keras.models.Sequential([
           </div>
         </div>
 
+        <div class="solution" data-target='collapse'>
+          <div class="solution__header">
+            <a data-toggle="collapse" class="solution__toggle">
+              <i class="fa fa-magic solution__icon"></i>
+              <h1 class="solution__heading">Example solution</h1>
+
+              <i class="fa fa-caret-down solution__arrow"></i>
+            </a>
+          </div>
+          <div class="collapse">
+            <div class="solution__body">
+
+              <pre>
+import tensorflow as tf
+
+(x_train, y_train), (x_test, y_test) = tf.keras.datasets.mnist.load_data()
+x_train, x_test = x_train / 255.0, x_test / 255.0
+
+for activation in ["relu", "tanh", "sigmoid"]:
+    print("Activation:", activation)
+    model = tf.keras.models.Sequential([
+        tf.keras.layers.Flatten(input_shape=(28, 28)),
+        tf.keras.layers.Dense(128, activation=activation),
+        tf.keras.layers.Dropout(0.2),
+        tf.keras.layers.Dense(10)
+    ])
+    loss_fn = tf.keras.losses.SparseCategoricalCrossentropy(from_logits=True)
+    model.compile(optimizer="adam", loss=loss_fn, metrics=["accuracy"])
+    model.fit(x_train, y_train, epochs=5)
+    model.evaluate(x_test, y_test)
+</pre>
+
+              <p>Training accuracy per epoch (5 epochs, as in the quickstart):</p>
+
+              <table class="table">
+                <tr><th>Activation</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>Test acc.</th><th>Settles</th></tr>
+                <tr><td>relu</td><td>0.913</td><td>0.956</td><td>0.966</td><td>0.973</td><td>0.976</td><td><b>0.980</b></td><td>~3 epochs</td></tr>
+                <tr><td>tanh</td><td>0.905</td><td>0.944</td><td>0.957</td><td>0.963</td><td>0.968</td><td>0.971</td><td>~3&ndash;4</td></tr>
+                <tr><td>sigmoid</td><td>0.875</td><td>0.933</td><td>0.949</td><td>0.960</td><td>0.965</td><td>0.970</td><td>~4+</td></tr>
+              </table>
+
+              <ul>
+                <li>ReLU learned fastest and most accurately; sigmoid started slowest.</li>
+                <li>Sigmoid's gradient is at most 0.25 and near 0 when saturated. In deep
+                  networks these small factors multiply layer by layer, so early layers
+                  barely learn (vanishing gradients).</li>
+                <li>With one hidden layer there is little to multiply, so we only see slower
+                  learning: the network is too small to show the full effect.</li>
+              </ul>
+
+              <p><i>Results vary per run; usually ReLU is slightly ahead and all end around 97&ndash;98%.</i></p>
+
+            </div>
+          </div>
+        </div>
+
         <!-- New exercise: NN Slot B, Priority 1 -->
 
         <div class="exercise">
@@ -868,6 +1070,71 @@ print(model.most_similar("glass"))
                   it for 3 word pairs of your choosing (some you expect to be similar, some not)
                   and report the numbers alongside your expectations.
               </ol>
+
+            </div>
+          </div>
+        </div>
+
+        <div class="solution" data-target='collapse'>
+          <div class="solution__header">
+            <a data-toggle="collapse" class="solution__toggle">
+              <i class="fa fa-magic solution__icon"></i>
+              <h1 class="solution__heading">Example solution</h1>
+
+              <i class="fa fa-caret-down solution__arrow"></i>
+            </a>
+          </div>
+          <div class="collapse">
+            <div class="solution__body">
+
+              <pre>
+import gensim.downloader as api
+
+model = api.load("glove-wiki-gigaword-50")
+
+for word in ["glass", "bank", "crane", "saxophone", "photosynthesis"]:
+    print(word, model.most_similar(word, topn=5))
+
+print(model.similarity("cat", "dog"))
+print(model.similarity("coffee", "tea"))
+print(model.similarity("car", "banana"))
+</pre>
+
+              <p>
+                <b>"glass" top 5</b> (fixed model, so everyone gets these): plastic (0.79),
+                metal (0.77), walls (0.77), marble (0.76), wood (0.76).
+              </p>
+
+              <table class="table">
+                <tr><th>Word</th><th>Top 5</th><th>Comment</th></tr>
+                <tr><td>bank (ambiguous)</td><td>banks, securities, banking, investment, exchange</td><td>Only money meaning</td></tr>
+                <tr><td>crane (ambiguous)</td><td>rex, ichabod, gantry, wolf, decker</td><td>Mixed: surnames, machine (birds follow)</td></tr>
+                <tr><td>bat (ambiguous)</td><td>bats, wicket, catch, balls, ball</td><td>Cricket only, no animal</td></tr>
+                <tr><td>saxophone</td><td>trombone, trumpet, clarinet, flute, harmonica</td><td>All instruments</td></tr>
+                <tr><td>photosynthesis (rare)</td><td>respiration, photosynthetic, oxygenic, uptake, algae</td><td>Specific biology terms</td></tr>
+              </table>
+
+              <p>
+                <b>Ambiguity:</b> one vector per word mixes all meanings. The vector lands
+                nearest the <b>most frequent</b> meaning in the training text (Wikipedia +
+                news), so "bank" shows only finance; when no meaning dominates ("crane") the
+                neighbours are a mix. The model only saw which words appear together, never
+                which meaning was meant.
+              </p>
+
+              <table class="table">
+                <tr><th>Pair</th><th>Expected</th><th>Result</th></tr>
+                <tr><td>cat &ndash; dog</td><td>similar</td><td>0.92</td></tr>
+                <tr><td>coffee &ndash; tea</td><td>similar</td><td>0.81</td></tr>
+                <tr><td>happy &ndash; sad</td><td>low (opposites)</td><td>0.69</td></tr>
+                <tr><td>car &ndash; banana</td><td>unrelated</td><td>0.22</td></tr>
+                <tr><td>computer &ndash; river</td><td>unrelated</td><td>0.05</td></tr>
+              </table>
+
+              <p>
+                Opposites score high because they appear in the same contexts ("I feel
+                happy/sad"): similarity means "used alike", not "means the same".
+              </p>
 
             </div>
           </div>
