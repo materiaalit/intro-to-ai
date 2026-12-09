@@ -498,75 +498,7 @@
 					</div>
 				</div>
 
-				<div class="solution" data-target='collapse'>
-					<div class="solution__header">
-						<a data-toggle="collapse" class="solution__toggle">
-							<i class="fa fa-magic solution__icon"></i>
-							<h1 class="solution__heading">Example solution</h1>
-
-							<i class="fa fa-caret-down solution__arrow"></i>
-						</a>
-					</div>
-					<div class="collapse">
-						<div class="solution__body">
-
-							<p>One reasonable PEAS description for the <b>delivery drone</b>:</p>
-
-							<table class="table">
-								<tr><th>PEAS</th><th>Description</th></tr>
-								<tr><td>Performance measure</td><td>Parcels delivered on time, battery/fuel used, airspace violations avoided, no collisions</td></tr>
-								<tr><td>Environment</td><td>City airspace: buildings, other drones, weather, no-fly zones, delivery addresses</td></tr>
-								<tr><td>Actuators</td><td>Rotors (altitude, direction, speed), parcel-release mechanism</td></tr>
-								<tr><td>Sensors</td><td>GPS, camera, altimeter, obstacle-proximity sensors, wind sensor</td></tr>
-							</table>
-
-							<p>
-								Environment classification: <i>partially observable</i> (can't see around
-								buildings or predict other drones' exact paths), <i>stochastic</i> (wind, GPS
-								drift, other traffic), <i>sequential</i> (route choices affect battery left for
-								later deliveries), <i>dynamic</i> (weather and traffic change mid-flight),
-								<i>continuous</i> (position, altitude, and speed are continuous quantities,
-								unlike the vacuum world's discrete grid), and <i>multi-agent</i> (shares
-								airspace with other drones and aircraft).
-							</p>
-
-							<p>
-								For the <b>poker agent</b>: performance measure is (expected) winnings;
-								environment is the table, cards, and other players' visible actions/chip
-								counts; actuators are bet/call/fold/raise actions; sensors are the visible
-								cards and the game log. Classification: <i>partially observable</i> (opponents'
-								hole cards are hidden &mdash; this is the whole game), <i>stochastic</i> (card
-								deals), <i>sequential</i> (betting history within a hand matters, and bankroll
-								carries across hands), <i>dynamic</i> only in the loose sense that other players
-								act while you're "thinking" in real-time formats, <i>discrete</i> (finite cards,
-								finite bet sizes in most formats), and <i>multi-agent</i>, specifically
-								adversarial.
-							</p>
-
-							<p>
-								For the <b>customer-service chatbot</b>: performance measure is something like
-								query resolution rate and customer satisfaction; environment is the website's
-								chat interface and knowledge base/order database; actuators are the text (and
-								maybe UI actions like "issue refund") it can send back; sensors are the
-								customer's typed messages and account/order data. Classification: <i>partially
-								observable</i> (can't see the customer's actual intent, only their words),
-								<i>stochastic</i> (customers phrase things unpredictably), mostly
-								<i>episodic</i> at the level of a single ticket but <i>sequential</i> within a
-								conversation, <i>dynamic</i> in the sense that order status can change mid-chat,
-								<i>discrete</i> (a finite vocabulary and action set, in practice), and
-								<i>single-agent</i> from the chatbot's own point of view.
-							</p>
-
-							<p>
-								Descriptions will vary &mdash; what matters is that the performance measure is
-								actually measurable, the environment/actuators/sensors are mutually consistent,
-								and each of the six classifications is <i>justified</i> rather than just
-								asserted.
-							</p>
-
-						</div>
-					</div>
-				</div>
+				
 
 				<!-- New exercise: Agents Ex1, Priority 1 -->
 
@@ -651,58 +583,7 @@ for episode in tqdm(range(n_episodes)):
 					</div>
 				</div>
 
-				<div class="solution" data-target='collapse'>
-					<div class="solution__header">
-						<a data-toggle="collapse" class="solution__toggle">
-							<i class="fa fa-magic solution__icon"></i>
-							<h1 class="solution__heading">Example solution</h1>
-
-							<i class="fa fa-caret-down solution__arrow"></i>
-						</a>
-					</div>
-					<div class="collapse">
-						<div class="solution__body">
-
-							<p>Only the hyperparameters in the tutorial's training setup block change, e.g.:</p>
-
-							<pre>
-learning_rate = 0.001   # tutorial: 0.01; also try 0.5
-n_episodes = 100_000    # also try 1_000
-</pre>
-
-							<p>
-								<b>Our results</b> (average reward per game of the learned policy, played
-								without exploration; +1 win, &minus;1 loss):
-							</p>
-
-							<table class="table">
-								<tr><th>learning_rate</th><th>n_episodes</th><th>Avg. reward</th><th>Win / loss</th></tr>
-								<tr><td>0.01 (tutorial)</td><td>100 000</td><td>&minus;0.06</td><td>43% / 49%</td></tr>
-								<tr><td>0.001</td><td>100 000</td><td>&minus;0.08</td><td>42% / 50%</td></tr>
-								<tr><td>0.5</td><td>100 000</td><td><b>&minus;0.16</b></td><td>39% / 54%</td></tr>
-								<tr><td>0.01</td><td>1 000</td><td>&minus;0.12</td><td>40% / 52%</td></tr>
-							</table>
-
-							<p><i>Blackjack cannot be beaten long-term: even the best strategy has a slightly
-								negative average (&asymp; &minus;0.05).</i></p>
-
-							<ul>
-								<li><b>0.001:</b> learns slowly (Q-values change in tiny steps), but after
-									100 000 episodes the policy is almost as good.</li>
-								<li><b>0.5:</b> worst. Blackjack is random, and each update overwrites half of
-									the old estimate with one lucky or unlucky game, so the values keep jumping
-									and never settle.</li>
-								<li><b>1000 episodes:</b> learns something (better than random), but many
-									states were seen only a few times, so the policy is clearly worse.</li>
-								<li><b>Bigger is not always faster:</b> same as gradient descent for logistic
-									regression: a too-small step learns slowly, a too-large step overshoots and
-									oscillates.</li>
-							</ul>
-
-						</div>
-					</div>
-				</div>
-
+				
 				<!-- New exercise: Agents Ex2, Priority 1 -->
 
 				<div class="exercise">
@@ -772,83 +653,7 @@ agent.run("What is 24 degrees Celsius in Fahrenheit?")
 					</div>
 				</div>
 
-				<div class="solution" data-target='collapse'>
-					<div class="solution__header">
-						<a data-toggle="collapse" class="solution__toggle">
-							<i class="fa fa-magic solution__icon"></i>
-							<h1 class="solution__heading">Example solution</h1>
-
-							<i class="fa fa-caret-down solution__arrow"></i>
-						</a>
-					</div>
-					<div class="collapse">
-						<div class="solution__body">
-
-							<p><i>Traces differ between runs. Check: the trace shows the tool called for the
-								relevant question and not for the other one, plus the 3&ndash;4 sentence
-								description. Our run: Qwen2.5-Coder-3B on CPU, 15&ndash;60 s per step.</i></p>
-
-							<pre>
-from smolagents import CodeAgent, TransformersModel, tool
-
-model = TransformersModel(model_id="Qwen/Qwen2.5-Coder-3B-Instruct", max_new_tokens=400)
-
-@tool
-def celsius_to_fahrenheit(celsius: float) -&gt; float:
-    """Converts a temperature from Celsius to Fahrenheit.
-    Args:
-        celsius: the temperature in degrees Celsius
-    """
-    return celsius * 9 / 5 + 32
-
-agent = CodeAgent(tools=[celsius_to_fahrenheit], model=model, max_steps=5)
-agent.run("What is 24 degrees Celsius in Fahrenheit?")   # needs the tool
-agent.run("What is the capital of Finland?")             # does not
-</pre>
-
-							<p><b>Our traces:</b></p>
-
-							<table class="table">
-								<tr><th>Question</th><th>What the agent did</th><th>Answer</th></tr>
-								<tr>
-									<td>118th Fibonacci number</td>
-									<td>Step 1: wrote its own loop <code>fibonacci(118)</code>, then <code>final_answer(...)</code></td>
-									<td>2 046 711 111 473 984 623 691 759 (correct, counting F(1) = F(2) = 1)</td>
-								</tr>
-								<tr>
-									<td>24 &deg;C in Fahrenheit</td>
-									<td>Step 1: <code>celsius_to_fahrenheit(celsius=24)</code>, then <code>final_answer(...)</code></td>
-									<td>75.2 (correct)</td>
-								</tr>
-								<tr>
-									<td>Capital of Finland</td>
-									<td>Did <b>not</b> call the temperature tool. Steps 1&ndash;4 tried <code>web_search</code>,
-										<code>wikipedia_search</code> and <code>import requests</code>: all blocked, because
-										this agent has no such tools. Step 5 printed "Helsinki" but never called
-										<code>final_answer</code>, so it stopped at <code>max_steps</code> and gave a final
-										summary answer.</td>
-									<td>"The capital of Finland is Helsinki."</td>
-								</tr>
-							</table>
-
-							<p><i>An agent that repeats steps and stops only at <code>max_steps</code> is normal for
-								small local models (the exercise says so). The Fibonacci answer
-								F(117) = 1 264 937 032 042 997 393 488 322 is also fine if the agent counts from
-								F(0) = 0.</i></p>
-
-							<p>
-								<b>The loop (example):</b> The agent gets the task and a list of tools with their
-								docstrings. Each step, the model writes a short piece of Python code; the code
-								runs, and its output (or error) is shown to the model as an observation. This
-								repeats until the code calls <code>final_answer</code> or <code>max_steps</code> is
-								reached. The model calls a tool only when its description matches the task:
-								temperature &rarr; tool; capital &rarr; no tool (here it even looked for a search
-								tool, failed, and fell back on its own knowledge).
-							</p>
-
-						</div>
-					</div>
-				</div>
+				
 
 				<!-- New exercise: Agents Ex3, Priority 1 -->
 
@@ -1012,37 +817,7 @@ agent.run("What is the capital of Finland?")             # does not
 				</div>
 
 
-				<div class="solution" data-target='collapse'>
-					<div class="solution__header">
-						<a data-toggle="collapse" class="solution__toggle">
-							<i class="fa fa-magic solution__icon"></i>
-							<h1 class="solution__heading">Example solution</h1>
-
-							<i class="fa fa-caret-down solution__arrow"></i>
-						</a>
-					</div>
-					<div class="collapse">
-						<div class="solution__body">
-
-							<p><i>Students pick their own stories, so there is no fixed answer. Check: three real
-								stories (with links), the pitfalls named for each, and a concrete fix per pitfall.</i></p>
-
-							<p><b>Common pitfalls from Kapoor &amp; Narayanan's list and how to fix them:</b></p>
-
-							<table class="table">
-								<tr><th>Pitfall</th><th>Example</th><th>Fix</th></tr>
-								<tr><td>Attributing agency to AI</td><td>"AI decides who gets a loan"</td><td>Name the people and company who built and use the system</td></tr>
-								<tr><td>Suggestive images</td><td>Humanoid robot photo for a statistics model</td><td>Show the real product or the people affected</td></tr>
-								<tr><td>Comparison to human intelligence</td><td>"AI that thinks like a doctor"</td><td>Say which narrow task was tested and how</td></tr>
-								<tr><td>Hyperbole</td><td>"revolutionary", "will change everything"</td><td>State what was actually measured</td></tr>
-								<tr><td>Company spokespeople as neutral sources</td><td>Only quotes from the vendor's CEO</td><td>Add independent experts</td></tr>
-								<tr><td>Numbers without context</td><td>"99% accurate"</td><td>Give the baseline, dataset, error types and uncertainty</td></tr>
-								<tr><td>No limitations</td><td>Lab result presented as ready for use</td><td>Discuss where it fails and who checked it</td></tr>
-							</table>
-
-						</div>
-					</div>
-				</div>
+				
 
 				<!-- Exercis 6.1 -->
 
@@ -1148,49 +923,7 @@ agent.run("What is the capital of Finland?")             # does not
 				</div>
 
 
-				<div class="solution" data-target='collapse'>
-					<div class="solution__header">
-						<a data-toggle="collapse" class="solution__toggle">
-							<i class="fa fa-magic solution__icon"></i>
-							<h1 class="solution__heading">Example solution</h1>
-
-							<i class="fa fa-caret-down solution__arrow"></i>
-						</a>
-					</div>
-					<div class="collapse">
-						<div class="solution__body">
-
-							<p><i>Check: one of the two topics, at least 10 alternating points (5 per side), each a
-								real argument or counter-argument, polite tone.</i></p>
-
-							<p><b>Example (topic 1: who owns AI-generated art?)</b></p>
-
-							<ol>
-								<li><b>A:</b> The user who wrote the prompt should own the image: they had the idea
-									and made the choices.</li>
-								<li><b>B:</b> A prompt is like ordering from a painter; the client doesn't become
-									the author. Copyright protects human creative expression.</li>
-								<li><b>A:</b> Users often iterate on hundreds of prompts and edit the result. That
-									selection and editing is creative work.</li>
-								<li><b>B:</b> Then protect the edits, not the generated parts. Several copyright
-									offices have taken this view (e.g. the US Copyright Office).</li>
-								<li><b>A:</b> Without protection, nobody can sell or license AI-assisted work, which
-									hurts new artists who use these tools.</li>
-								<li><b>B:</b> The models were trained on millions of artworks without permission. If
-									anyone deserves rights or payment, it is those artists.</li>
-								<li><b>A:</b> Humans also learn from other people's work; learning style is not
-									copying.</li>
-								<li><b>B:</b> A model can reproduce a living artist's style at huge scale in seconds
-									and compete with them directly; that is different from one human learning.</li>
-								<li><b>A:</b> Then the fix is licensing or opt-out for training data, not denying
-									rights to all AI-assisted work.</li>
-								<li><b>B:</b> Agreed that training data needs consent or payment; until that exists,
-									purely generated images should stay in the public domain.</li>
-							</ol>
-
-						</div>
-					</div>
-				</div>
+				
 
 				<!-- Exercis 6.2 -->
 
@@ -1240,70 +973,7 @@ agent.run("What is the capital of Finland?")             # does not
 					</div>
 				</div>
 
-				<div class="solution" data-target='collapse'>
-					<div class="solution__header">
-						<a data-toggle="collapse" class="solution__toggle">
-							<i class="fa fa-magic solution__icon"></i>
-							<h1 class="solution__heading">Example solution</h1>
-
-							<i class="fa fa-caret-down solution__arrow"></i>
-						</a>
-					</div>
-					<div class="collapse">
-						<div class="solution__body">
-
-							<p><i>Key idea to look for: remote biometric identification is a <b>high-risk</b> use
-								(Annex III), so the provider and the deployer (Rite Aid) must meet the high-risk
-								obligations before and during use. Check that the essay links several specific
-								obligations to specific failures in the case.</i></p>
-
-							<p><b>Model answer (short version):</b></p>
-
-							<table class="table">
-								<tr><th>What went wrong</th><th>AI Act obligation that addresses it</th></tr>
-								<tr>
-									<td>Many false matches, worse for people of colour</td>
-									<td><b>Data governance</b> (Art. 10): training and reference data must be relevant,
-										representative and checked for bias. <b>Accuracy and robustness</b> (Art. 15):
-										declared, tested accuracy levels.</td>
-								</tr>
-								<tr>
-									<td>Low-quality CCTV and phone photos in the "persons of interest" database</td>
-									<td><b>Risk management</b> (Art. 9) over the whole lifecycle, including known misuse
-										such as poor input images; deployers must use input data that is relevant for the
-										purpose (Art. 26).</td>
-								</tr>
-								<tr>
-									<td>Staff acted on alerts without checking</td>
-									<td><b>Human oversight</b> (Art. 14): trained staff must understand the system's
-										limits and avoid automation bias; for remote biometric identification, a match
-										must be verified separately by at least two people before acting on it.</td>
-								</tr>
-								<tr>
-									<td>Customers not informed; staff told to keep quiet</td>
-									<td><b>Transparency</b>: deployers must inform people that a high-risk system is used
-										on them (Art. 26); GDPR also requires a legal basis for processing biometric
-										data.</td>
-								</tr>
-								<tr>
-									<td>No one noticed the harm over years</td>
-									<td><b>Logging</b> (Art. 12) and <b>post-market monitoring</b> with reporting of serious
-										incidents (Art. 72&ndash;73); <b>conformity assessment</b> and registration in the EU
-										database before use (Art. 43, 49).</td>
-								</tr>
-							</table>
-
-							<p>
-								Conclusion: the Act would not ban the system outright, but it would have required
-								testing for bias and accuracy before deployment, real human verification before
-								acting on a match, informing customers, and monitoring after deployment. Together
-								these would likely have prevented most of the false accusations.
-							</p>
-
-						</div>
-					</div>
-				</div>
-
+				
 				<!-- Exercis 6.3 -->
 
 
