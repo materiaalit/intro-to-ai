@@ -638,23 +638,46 @@ evaluate the selected model on the test set</code></pre>
           </div>
           <div class="collapse">
             <div class="solution__body">
-
-              <p><i>Random start weights make screenshots differ; check the descriptions.</i></p>
-
               <p>
-                <b>1 neuron:</b> fails. One neuron draws one straight line, and no line
-                separates the inner circle from the ring. Test loss stays &asymp; 0.5 (guessing).
+                Playground starts every run from random weights, so your screenshots will not
+                look exactly like this description. The pattern of results is what matters.
               </p>
 
               <p>
-                <b>3 neurons:</b> works. Three lines combine into a closed shape around
-                the inner circle; test loss drops close to 0.
+                <b>Task 1 &ndash; one hidden neuron: fails.</b> A single neuron computes a
+                weighted sum of the inputs x<sub>1</sub> and x<sub>2</sub> and passes it through
+                an activation function. Whatever the weights are, the resulting decision boundary
+                is <b>one straight line</b>. In the two-circles dataset one class sits in the
+                middle and the other forms a ring around it, so points of both classes lie on
+                every side of any line you could draw. The network can do little better than
+                guessing, and the test loss stays at &asymp; 0.5 however long you train.
               </p>
 
               <p>
-                <b>+ second layer (2 neurons):</b> about the same result, maybe a smoother
-                boundary or slower training. One layer is already enough for this easy
-                data, so depth adds little.
+                <b>Task 2 &ndash; three neurons: works.</b> Each hidden neuron draws its own
+                line, and the output neuron combines the three answers. Three lines can enclose a
+                triangle-like region around the inner circle: points inside it get one class,
+                points outside get the other. The boundary now closes around the centre and the
+                test loss drops close to 0. Adding neurons to a layer (making it <i>wider</i>)
+                gives the network more lines to combine, and therefore more complicated shapes.
+              </p>
+
+              <p>
+                <b>Task 3 &ndash; a second layer with two neurons: about the same.</b> The
+                boundary may look a little smoother, or training may take a little longer, but
+                the result is not clearly better, because one hidden layer was already enough for
+                this easy dataset. A second layer takes the first layer's lines as its inputs
+                and combines them into more complex shapes (&ldquo;shapes made of shapes&rdquo;).
+                That only pays off when the data needs it; the next exercise (Spirals) is an
+                example.
+              </p>
+
+              <p>
+                <b>Take-away:</b> a single neuron can only draw one straight line. More neurons in
+                a layer add more lines, and more layers combine those lines in more steps. Add
+                capacity only as far as the data requires: extra neurons and layers cost more
+                computation and make training harder without helping when the problem is
+                already solved.
               </p>
 
             </div>
@@ -727,34 +750,83 @@ evaluate the selected model on the test set</code></pre>
           </div>
           <div class="collapse">
             <div class="solution__body">
-
-              <p><i>No single exact answer; accept well-argued results backed by screenshots.</i></p>
-
               <p>
-                <b>Spirals:</b> 1 layer &times; 4 neurons fails (test loss &asymp; 0.5).
-                Typically <b>2&ndash;3 hidden layers of 6&ndash;8 neurons</b> are needed
-                (inputs x<sub>1</sub>, x<sub>2</sub> only), trained ~1000 epochs. The arms
-                wind around each other, so the network needs many lines combined in several
-                steps. With extra input features (x<sup>2</sup>, sin x) a much smaller
-                network works; also correct.
+                The exact numbers depend on the random start and on how long you train, so there
+                is no single correct answer. The pattern below is what you should expect to see.
               </p>
 
               <p>
-                <b>Activation:</b> tanh gives smooth curved boundaries; ReLU gives
-                piecewise-straight, sometimes jagged ones and often learns faster at first.
+                <b>Task 1 &ndash; which network can classify the spirals?</b> One hidden layer
+                with four neurons fails (test loss &asymp; 0.5): the two arms wind around each
+                other, so the boundary has to follow a curve that turns many times, and four
+                lines cannot do that. With only x<sub>1</sub> and x<sub>2</sub> as inputs, you
+                typically need <b>2&ndash;3 hidden layers of 6&ndash;8 neurons</b>, trained for
+                roughly 1000 epochs. The first layer draws lines, the second combines lines into
+                regions, and the later layers combine regions into the curved arms. This is why
+                depth helps here, unlike in the circles exercise.
               </p>
 
               <p>
-                <b>Learning rate:</b> 0.01 slow but stable; 0.1 fast and stable; 3 too large:
-                the boundary flickers and loss stays high, because each step jumps over the
-                good solution.
+                If you also switch on extra input features, such as x<sub>1</sub><sup>2</sup>,
+                x<sub>2</sub><sup>2</sup> or sin(x<sub>1</sub>), a much smaller network works as
+                well. That is also a correct answer. It shows that good hand-made features can
+                replace some of the work that hidden layers would otherwise have to learn.
               </p>
 
+              <p><b>Tasks 2 and 3 &ndash; what each setting changes, and why:</b></p>
+
+              <table class="table">
+                <tr><th>What you change</th><th>What you see</th><th>Why</th></tr>
+                <tr>
+                  <td>Activation: tanh &rarr; ReLU</td>
+                  <td>tanh gives smooth, curved boundaries. ReLU gives boundaries made of straight
+                    pieces, sometimes jagged, and often learns faster at first.</td>
+                  <td>tanh is a smooth S-shaped function. ReLU is max(0, z): it is 0 for negative
+                    inputs and a straight line for positive ones, so the whole network is
+                    piecewise linear. ReLU does not flatten out for large positive inputs, so its
+                    gradients stay large and early training is fast. tanh flattens out
+                    (&ldquo;saturates&rdquo;) for large inputs.</td>
+                </tr>
+                <tr>
+                  <td>Learning rate 0.01</td>
+                  <td>Slow but stable</td>
+                  <td>Each weight update is a tiny step downhill on the loss, so many steps are
+                    needed.</td>
+                </tr>
+                <tr>
+                  <td>Learning rate 0.1</td>
+                  <td>Fast and stable</td>
+                  <td>Steps are large enough to make quick progress and small enough not to
+                    overshoot the good solution.</td>
+                </tr>
+                <tr>
+                  <td>Learning rate 3</td>
+                  <td>The boundary flickers and the loss stays high</td>
+                  <td>Each step is so large that it jumps over the good solution, so the weights
+                    bounce around instead of settling.</td>
+                </tr>
+                <tr>
+                  <td>L2 regularization, small (0.001)</td>
+                  <td>The boundary becomes smoother and small wiggles disappear (best visible with
+                    Noise &gt; 0)</td>
+                  <td>L2 adds a penalty on the size of the weights to the loss. Large weights are
+                    what allow sharp, wiggly boundaries that chase individual noisy points
+                    (overfitting), so penalising them gives a simpler boundary.</td>
+                </tr>
+                <tr>
+                  <td>L2 regularization, large (&ge; 0.01)</td>
+                  <td>The boundary becomes a few blobs and the loss rises (underfitting)</td>
+                  <td>The penalty now dominates the loss. The weights are pushed towards 0 and the
+                    network is too restricted to follow the spiral.</td>
+                </tr>
+              </table>
+
               <p>
-                <b>L2 regularization:</b> penalises large weights, so the boundary gets
-                smoother. A small rate (0.001) removes small wiggles (visible best with
-                Noise &gt; 0). A large rate (&ge; 0.01) underfits the spiral: the boundary
-                becomes a few blobs and loss rises.
+                <b>Take-away:</b> the architecture decides what shapes the network <i>can</i>
+                represent, the activation function decides what those shapes look like, the
+                learning rate decides how well training <i>finds</i> a good solution, and
+                regularization decides how complex a solution the network is <i>allowed</i> to
+                keep. Too little regularization risks overfitting; too much causes underfitting.
               </p>
 
             </div>
@@ -869,20 +941,26 @@ print("Validation accuracy:", clf.score(X_val, y_val))
           </div>
           <div class="collapse">
             <div class="solution__body">
-
               <pre>
 from sklearn.datasets import fetch_openml
 from sklearn.model_selection import train_test_split
 from sklearn.neural_network import MLPClassifier
 
+# Load MNIST and scale the pixel values from 0-255 to 0-1
 X, y = fetch_openml("mnist_784", version=1, return_X_y=True, as_frame=False, parser="liac-arff")
 X = X.astype("float32") / 255.0
+
+# 10,000 images in total, split three ways:
+#   test 2,000 (kept untouched until the very end)
+#   validation 1,600 (used to compare configurations)
+#   training 6,400 (used to fit the weights)
 X_small, _, y_small, _ = train_test_split(X, y, train_size=10000, stratify=y, random_state=1)
 X_dev, X_test, y_dev, y_test = train_test_split(X_small, y_small, test_size=0.2,
                                                 stratify=y_small, random_state=1)
 X_train, X_val, y_train, y_val = train_test_split(X_dev, y_dev, test_size=0.2,
                                                   stratify=y_dev, random_state=1)
 
+# The four experiments: (hidden layer sizes, maximum number of epochs)
 for layers, epochs in [((40,), 8), ((10,), 8), ((100, 50), 8), ((40,), 50)]:
     clf = MLPClassifier(hidden_layer_sizes=layers, max_iter=epochs,
                         solver="sgd", learning_rate_init=0.2, random_state=1)
@@ -896,30 +974,80 @@ best.fit(X_train, y_train)
 print("Final test accuracy:", best.score(X_test, y_test))
 </pre>
 
+              <p>
+                <b>Why three splits?</b> The training set is used to fit the weights. The
+                validation set is used to compare configurations: it is data the network has not
+                been trained on, so it shows how well each configuration generalises. The test set
+                is kept untouched until the very end, so that the final number is an honest
+                estimate for a configuration that was chosen without looking at it.
+              </p>
+
+              <p>
+                <b>Results.</b> The weight counts are 784&times;h + h + h&times;10 + 10 for one
+                hidden layer of h neurons (and similarly for two layers). The last column is the
+                gap between training and validation accuracy, in percentage points.
+              </p>
+
               <table class="table">
-                <tr><th>Hidden layers</th><th>max_iter</th><th>Validation acc.</th><th>Training acc.</th></tr>
-                <tr><td>(40,) baseline</td><td>8</td><td>0.933</td><td>0.991</td></tr>
-                <tr><td>(10,)</td><td>8</td><td>0.897</td><td>0.944</td></tr>
-                <tr><td>(100, 50)</td><td>8</td><td>0.941</td><td>0.996</td></tr>
-                <tr><td>(40,)</td><td>50</td><td>0.941</td><td>1.000</td></tr>
+                <tr><th>Hidden layers</th><th>max_iter</th><th>Weights</th><th>Validation acc.</th><th>Training acc.</th><th>Train &minus; val</th></tr>
+                <tr><td>(40,) baseline</td><td>8</td><td>31,810</td><td>0.933</td><td>0.991</td><td>5.8</td></tr>
+                <tr><td>(10,)</td><td>8</td><td>7,960</td><td>0.897</td><td>0.944</td><td>4.7</td></tr>
+                <tr><td>(100, 50)</td><td>8</td><td>84,060</td><td>0.941</td><td>0.996</td><td>5.5</td></tr>
+                <tr><td>(40,)</td><td>50</td><td>31,810</td><td>0.941</td><td>1.000</td><td>5.9</td></tr>
               </table>
 
+              <p><b>How to read the table:</b></p>
+
               <ul>
-                <li><b>(10,) hurt most</b> (&minus;3.5 points): too few neurons, so the network
-                  underfits (training accuracy only 94%).</li>
-                <li><b>(100, 50) and 50 epochs helped most</b>, about equally (+1 point).</li>
-                <li>Gains are small because training accuracy is already 99&ndash;100%: the
-                  network almost memorises the 6400 training images.</li>
+                <li><b>Capacity.</b> With only 10 hidden neurons the network cannot even fit the
+                  training images well (training accuracy only 94%). This is
+                  <i>underfitting</i>: the network is too small, so training for longer would not
+                  fix it. It is the only change that hurt, by about 3.5 points of validation
+                  accuracy.</li>
+                <li><b>More capacity.</b> The two-layer network (100, 50) has about 2.6 times as
+                  many weights as the baseline. In the same 8 epochs it fits the training data
+                  better and gains about 1 point of validation accuracy, at a higher cost per
+                  update.</li>
+                <li><b>More training time.</b> With the default mini-batch size of 200,
+                  one epoch is 32 weight updates (6,400 / 200), so 8 epochs are about 256 updates
+                  and 50 epochs about 1,600, roughly six times as long. Training accuracy reaches
+                  100%, but validation accuracy improves by only about 0.8 points (about 13 of the
+                  1,600 validation images).</li>
+                <li><b>Why the gains are small.</b> The training accuracy is already 99&ndash;100%,
+                  so the network has almost memorised the 6,400 training images. Its accuracy on
+                  new images stays about 5&ndash;6 points lower in every configuration. More
+                  capacity or more epochs cannot close that gap; more data or regularization
+                  (for example a larger <code>alpha</code>) are the usual remedies.</li>
               </ul>
 
               <p>
-                <b>Final test accuracy: 0.955.</b> (100, 50) is an equally valid choice.
-                The test set is used once, after choosing.
+                <b>Example answer to question 4.</b> Using only 10 hidden neurons hurt most,
+                because the network was too small to represent the digits well. Making the network
+                bigger, (100, 50), and training it longer, 50 epochs, helped about equally and
+                only a little. This matches the intuition that capacity limits what can be
+                learned, while training time only helps until the network has fitted the training
+                data; after that, extra epochs mostly add training accuracy rather than
+                validation accuracy.
               </p>
 
-              <p><i>Convergence warnings at 8 epochs are expected. Students' numbers may
-                differ slightly by library version; check the trend and that the test set
-                is used only once.</i></p>
+              <p>
+                <b>Final test accuracy: 0.955.</b> We chose (40,) with 50 epochs because it tied
+                with (100, 50) on validation accuracy and is smaller; (100, 50) would be an equally
+                valid choice. The test accuracy is higher than the validation accuracy because the
+                two sets contain different images (2,000 and 1,600), so a difference of about a
+                point is not surprising. The test set was used exactly once, after choosing. If we
+                had compared configurations on the test set and kept the best one, the reported
+                number would be optimistically biased, because the choice itself would already
+                have used the test data.
+              </p>
+
+              <p>
+                <b>About the warning.</b> At 8 epochs, scikit-learn prints a
+                <code>ConvergenceWarning</code> saying that the maximum number of iterations was
+                reached before the optimisation converged. It only means that training was
+                stopped by <code>max_iter</code> and not because the loss had stopped improving.
+                That is expected here and is not an error.
+              </p>
 
             </div>
           </div>
@@ -983,26 +1111,43 @@ model = tf.keras.models.Sequential([
           </div>
           <div class="collapse">
             <div class="solution__body">
-
               <pre>
 import tensorflow as tf
 
 (x_train, y_train), (x_test, y_test) = tf.keras.datasets.mnist.load_data()
-x_train, x_test = x_train / 255.0, x_test / 255.0
+x_train, x_test = x_train / 255.0, x_test / 255.0   # pixel values 0-255 -> 0-1
 
-for activation in ["relu", "tanh", "sigmoid"]:
+for activation in ["relu", "tanh", "sigmoid"]:      # the only thing that changes
     print("Activation:", activation)
     model = tf.keras.models.Sequential([
         tf.keras.layers.Flatten(input_shape=(28, 28)),
-        tf.keras.layers.Dense(128, activation=activation),
+        tf.keras.layers.Dense(128, activation=activation),   # hidden layer
         tf.keras.layers.Dropout(0.2),
-        tf.keras.layers.Dense(10)
+        tf.keras.layers.Dense(10)       # no activation: outputs raw scores (logits)
     ])
+    # from_logits=True: the loss applies the softmax to the raw scores itself
     loss_fn = tf.keras.losses.SparseCategoricalCrossentropy(from_logits=True)
     model.compile(optimizer="adam", loss=loss_fn, metrics=["accuracy"])
     model.fit(x_train, y_train, epochs=5)
     model.evaluate(x_test, y_test)
 </pre>
+
+              <p>
+                <b>What the activation does.</b> Without a non-linear activation function, a stack
+                of <code>Dense</code> layers collapses into a single linear map and the network
+                could only draw straight boundaries. The hidden activation is what gives the
+                network its expressive power. Only the hidden layer's activation changes here:
+                the output layer keeps producing raw scores. The three functions differ in their
+                shape, and especially in their slope (derivative), which is what backpropagation
+                multiplies together:
+              </p>
+
+              <table class="table">
+                <tr><th>Activation</th><th>Formula</th><th>Output range</th><th>Largest slope</th><th>Behaviour</th></tr>
+                <tr><td>ReLU</td><td>max(0, z)</td><td>0 &hellip; &infin;</td><td>1 (for z &gt; 0)</td><td>Cheap; does not flatten out for positive inputs</td></tr>
+                <tr><td>tanh</td><td>(e<sup>z</sup> &minus; e<sup>&minus;z</sup>) / (e<sup>z</sup> + e<sup>&minus;z</sup>)</td><td>&minus;1 &hellip; 1</td><td>1 (at z = 0)</td><td>Flattens out (saturates) for large |z|</td></tr>
+                <tr><td>sigmoid</td><td>1 / (1 + e<sup>&minus;z</sup>)</td><td>0 &hellip; 1</td><td>0.25 (at z = 0)</td><td>Saturates, and its slope is never above 0.25</td></tr>
+              </table>
 
               <p>Training accuracy per epoch (5 epochs, as in the quickstart):</p>
 
@@ -1013,16 +1158,45 @@ for activation in ["relu", "tanh", "sigmoid"]:
                 <tr><td>sigmoid</td><td>0.875</td><td>0.933</td><td>0.949</td><td>0.960</td><td>0.965</td><td>0.970</td><td>~4+</td></tr>
               </table>
 
+              <p>
+                &ldquo;Settles&rdquo; is read off the table as roughly the epoch after which the
+                training accuracy improves by less than about one percentage point per epoch.
+                Note that Keras measures the training accuracy while dropout is switched on, which
+                makes it slightly lower than the accuracy at evaluation time. This is why the test
+                accuracy can be higher than the accuracy in the last epoch.
+              </p>
+
+              <p><b>Interpretation:</b></p>
+
               <ul>
-                <li>ReLU learned fastest and most accurately; sigmoid started slowest.</li>
-                <li>Sigmoid's gradient is at most 0.25 and near 0 when saturated. In deep
-                  networks these small factors multiply layer by layer, so early layers
-                  barely learn (vanishing gradients).</li>
-                <li>With one hidden layer there is little to multiply, so we only see slower
-                  learning: the network is too small to show the full effect.</li>
+                <li><b>ReLU was fastest and most accurate;</b> sigmoid started slowest. The
+                  differences at the end are small, about one point of test accuracy between the
+                  best and the worst. The numbers vary a little from run to run (random initial
+                  weights and dropout), so the ordering matters more than the exact digits.</li>
+                <li><b>Why sigmoid can suffer from vanishing gradients.</b> Backpropagation
+                  multiplies one slope factor per layer. Sigmoid's slope is at most 0.25 and is
+                  close to 0 when the neuron is saturated. Ignoring the weights, ten layers
+                  would shrink the gradient reaching the first layer by a factor of about
+                  0.25<sup>10</sup> &asymp; 10<sup>&minus;6</sup>, so the early layers barely
+                  learn. ReLU has slope 1 for positive inputs, so it does not shrink the gradient
+                  in this way.</li>
+                <li><b>Is our result consistent with that?</b> Partly. With a single hidden layer
+                  there is only one factor to multiply, so the effect cannot become severe. We
+                  only see sigmoid learning more slowly. The network is too small to show the full
+                  vanishing-gradient problem.</li>
               </ul>
 
-              <p><i>Results vary per run; usually ReLU is slightly ahead and all end around 97&ndash;98%.</i></p>
+              <p>
+                <b>Example answer (4&ndash;5 sentences).</b> In our runs ReLU trained fastest and
+                reached the best test accuracy (98.0%), followed by tanh (97.1%) and sigmoid
+                (97.0%). Sigmoid started slowest, with 87.5% training accuracy after the first
+                epoch against 91.3% for ReLU. This agrees with the lecture: sigmoid's slope is at
+                most 0.25 and vanishes when it saturates, so in deep networks the gradients
+                reaching the early layers become tiny. With only one hidden layer this cannot
+                become a serious problem, so all three activations end up within about one
+                percentage point of each other, and the network is too small to show the full
+                effect.
+              </p>
 
             </div>
           </div>
@@ -1086,54 +1260,82 @@ print(model.most_similar("glass"))
           </div>
           <div class="collapse">
             <div class="solution__body">
-
               <pre>
 import gensim.downloader as api
 
+# GloVe vectors trained on Wikipedia + news text: every word is a list of 50 numbers
 model = api.load("glove-wiki-gigaword-50")
 
+# The 5 words whose vectors are most similar to each given word
 for word in ["glass", "bank", "crane", "saxophone", "photosynthesis"]:
     print(word, model.most_similar(word, topn=5))
 
-print(model.similarity("cat", "dog"))
-print(model.similarity("coffee", "tea"))
-print(model.similarity("car", "banana"))
+# Cosine similarity of two word vectors (-1 ... 1)
+pairs = [("cat", "dog"), ("coffee", "tea"), ("happy", "sad"),
+         ("car", "banana"), ("computer", "river")]
+for a, b in pairs:
+    print(a, b, model.similarity(a, b))
 </pre>
 
               <p>
-                <b>"glass" top 5</b> (fixed model, so everyone gets these): plastic (0.79),
-                metal (0.77), walls (0.77), marble (0.76), wood (0.76).
+                <b>What the model is.</b> GloVe represents every word as a vector of 50 numbers,
+                learned from how often words occur together in a large text collection.
+                <code>most_similar</code> returns the words whose vectors point in the most
+                similar direction, measured with <i>cosine similarity</i>: the cosine of the angle
+                between two vectors. It is 1 for vectors pointing in the same direction, about 0
+                for unrelated words (perpendicular vectors) and &minus;1 for opposite directions.
+              </p>
+
+              <p>
+                <b>&ldquo;glass&rdquo; top 5</b> (this model is fixed, so you should get the same
+                list): plastic (0.79), metal (0.77), walls (0.77), marble (0.76), wood (0.76).
+                The neighbours are materials: the model has learned that &ldquo;glass&rdquo;
+                appears in the same kinds of sentences as other things that objects and buildings
+                are made of.
               </p>
 
               <table class="table">
                 <tr><th>Word</th><th>Top 5</th><th>Comment</th></tr>
-                <tr><td>bank (ambiguous)</td><td>banks, securities, banking, investment, exchange</td><td>Only money meaning</td></tr>
-                <tr><td>crane (ambiguous)</td><td>rex, ichabod, gantry, wolf, decker</td><td>Mixed: surnames, machine (birds follow)</td></tr>
+                <tr><td>bank (ambiguous)</td><td>banks, securities, banking, investment, exchange</td><td>Only the money meaning; no river bank</td></tr>
+                <tr><td>crane (ambiguous)</td><td>rex, ichabod, gantry, wolf, decker</td><td>Mixed: surnames, the machine; the bird meaning comes later in the list</td></tr>
                 <tr><td>bat (ambiguous)</td><td>bats, wicket, catch, balls, ball</td><td>Cricket only, no animal</td></tr>
                 <tr><td>saxophone</td><td>trombone, trumpet, clarinet, flute, harmonica</td><td>All instruments</td></tr>
                 <tr><td>photosynthesis (rare)</td><td>respiration, photosynthetic, oxygenic, uptake, algae</td><td>Specific biology terms</td></tr>
               </table>
 
               <p>
-                <b>Ambiguity:</b> one vector per word mixes all meanings. The vector lands
-                nearest the <b>most frequent</b> meaning in the training text (Wikipedia +
-                news), so "bank" shows only finance; when no meaning dominates ("crane") the
-                neighbours are a mix. The model only saw which words appear together, never
-                which meaning was meant.
+                <b>Ambiguous words.</b> The model has exactly one vector per word, so all meanings
+                of a word are blended into that single vector. The blend ends up closest to the
+                <b>most frequent</b> meaning in the training text (Wikipedia and news), so
+                &ldquo;bank&rdquo; shows only finance and &ldquo;bat&rdquo; only cricket. When no
+                meaning clearly dominates, as with &ldquo;crane&rdquo;, the neighbours are a mix
+                of senses (here surnames and machines). The model never saw labels saying which
+                meaning was intended. It only saw which words appear near each other, so it cannot
+                separate senses.
+              </p>
+
+              <p>
+                <b>Specific words.</b> &ldquo;saxophone&rdquo; and &ldquo;photosynthesis&rdquo;
+                have one dominant meaning and appear in a narrow range of contexts, so their
+                neighbours are clean: other instruments and other biology terms.
               </p>
 
               <table class="table">
-                <tr><th>Pair</th><th>Expected</th><th>Result</th></tr>
-                <tr><td>cat &ndash; dog</td><td>similar</td><td>0.92</td></tr>
-                <tr><td>coffee &ndash; tea</td><td>similar</td><td>0.81</td></tr>
-                <tr><td>happy &ndash; sad</td><td>low (opposites)</td><td>0.69</td></tr>
-                <tr><td>car &ndash; banana</td><td>unrelated</td><td>0.22</td></tr>
-                <tr><td>computer &ndash; river</td><td>unrelated</td><td>0.05</td></tr>
+                <tr><th>Pair</th><th>Expected</th><th>Cosine similarity</th><th>Comment</th></tr>
+                <tr><td>cat &ndash; dog</td><td>similar</td><td>0.92</td><td>Both are pets and appear in the same contexts</td></tr>
+                <tr><td>coffee &ndash; tea</td><td>similar</td><td>0.81</td><td>Both are hot drinks</td></tr>
+                <tr><td>happy &ndash; sad</td><td>low (opposites)</td><td>0.69</td><td>Surprisingly high</td></tr>
+                <tr><td>car &ndash; banana</td><td>unrelated</td><td>0.22</td><td>Low, but not 0</td></tr>
+                <tr><td>computer &ndash; river</td><td>unrelated</td><td>0.05</td><td>Almost no relation</td></tr>
               </table>
 
               <p>
-                Opposites score high because they appear in the same contexts ("I feel
-                happy/sad"): similarity means "used alike", not "means the same".
+                <b>The surprise:</b> opposites such as &ldquo;happy&rdquo; and &ldquo;sad&rdquo;
+                score high because they appear in the same contexts (&ldquo;I feel happy&rdquo;
+                and &ldquo;I feel sad&rdquo;). Word vectors capture <i>&ldquo;used alike&rdquo;</i>,
+                not <i>&ldquo;means the same&rdquo;</i>. This is the distributional idea that a
+                word is characterised by the company it keeps, and it is also why such vectors can
+                pick up the biases present in their training text.
               </p>
 
             </div>
