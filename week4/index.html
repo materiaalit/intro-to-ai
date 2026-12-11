@@ -490,6 +490,8 @@ evaluate the selected model on the test set</code></pre>
 
 
         
+        <h3 class="material-heading">Word2vec: two prediction tasks</h3>
+        <p><b>Skip-gram</b> uses the centre word to predict nearby words. In “the cat sleeps,” for example, <i>cat</i> is the input and <i>the</i> and <i>sleeps</i> are example prediction targets. <b>Continuous bag of words (CBOW)</b> reverses the direction: it uses nearby words to predict the centre word. Both tasks learn word embeddings from context.</p>
         <h2 class="material-heading" id="model-categories">Representations, learning objectives and architectures</h2>
         <p>Names such as word2vec, autoencoder and Transformer do not all describe the same level of a system. Separate the representation a network computes, the task or objective used to train it, and the architecture that performs the computation. Several of these descriptions can apply to one model.</p>
         <table class="table"><thead><tr><th>Term</th><th>Kind of description</th><th>What it tells us</th></tr></thead><tbody>
