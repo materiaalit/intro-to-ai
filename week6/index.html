@@ -498,7 +498,105 @@
 					</div>
 				</div>
 
-				
+				<div class="solution" data-target='collapse'>
+					<div class="solution__header">
+						<a data-toggle="collapse" class="solution__toggle">
+							<i class="fa fa-magic solution__icon"></i>
+							<h1 class="solution__heading">Example solution</h1>
+
+							<i class="fa fa-caret-down solution__arrow"></i>
+						</a>
+					</div>
+					<div class="collapse">
+						<div class="solution__body">
+
+							<p>
+								Your descriptions may differ from these: PEAS is a design choice. What matters is that
+								you are specific and that each classification comes with a reason.
+							</p>
+
+							<p><b>1. Autonomous delivery drone</b></p>
+
+							<table class="table">
+								<tr><th>PEAS</th><th>Description</th></tr>
+								<tr><td>Performance measure</td><td>Parcels delivered on time, battery/fuel used, airspace violations avoided, no collisions</td></tr>
+								<tr><td>Environment</td><td>City airspace: buildings, other drones, weather, no-fly zones, delivery addresses</td></tr>
+								<tr><td>Actuators</td><td>Rotors (altitude, direction, speed), parcel-release mechanism</td></tr>
+								<tr><td>Sensors</td><td>GPS, camera, altimeter, obstacle-proximity sensors, wind sensor</td></tr>
+							</table>
+
+							<table class="table">
+								<tr><th>Dimension</th><th>Classification</th><th>Why</th></tr>
+								<tr><td>Observability</td><td>Partially observable</td><td>It cannot see around buildings or know what other drones and people will do next.</td></tr>
+								<tr><td>Determinism</td><td>Stochastic</td><td>Wind, GPS drift and other traffic mean that the same command can have different results.</td></tr>
+								<tr><td>Episodes</td><td>Sequential</td><td>The route chosen now changes the battery left for later deliveries.</td></tr>
+								<tr><td>Change</td><td>Dynamic</td><td>Weather and traffic change while the drone is deciding and flying.</td></tr>
+								<tr><td>State and actions</td><td>Continuous</td><td>Position, altitude and speed can take any value, unlike the grid of the vacuum world.</td></tr>
+								<tr><td>Agents</td><td>Multi-agent</td><td>It shares the airspace with other drones and aircraft.</td></tr>
+							</table>
+
+							<p><b>2. Poker-playing agent</b></p>
+
+							<table class="table">
+								<tr><th>PEAS</th><th>Description</th></tr>
+								<tr><td>Performance measure</td><td>Expected winnings over many hands (not the result of one lucky hand)</td></tr>
+								<tr><td>Environment</td><td>The table, the cards and the other players with their visible actions and chip counts</td></tr>
+								<tr><td>Actuators</td><td>Bet, call, raise, fold</td></tr>
+								<tr><td>Sensors</td><td>Its own cards, the shared cards and the game log</td></tr>
+							</table>
+
+							<table class="table">
+								<tr><th>Dimension</th><th>Classification</th><th>Why</th></tr>
+								<tr><td>Observability</td><td>Partially observable</td><td>Opponents' hole cards are hidden. This is the whole point of the game.</td></tr>
+								<tr><td>Determinism</td><td>Stochastic</td><td>The cards are dealt at random, and opponents may mix their play.</td></tr>
+								<tr><td>Episodes</td><td>Sequential</td><td>The betting history within a hand matters, and the chip stack carries over to later hands.</td></tr>
+								<tr><td>Change</td><td>Mostly static</td><td>The game waits for the agent's move. With a time limit the clock keeps running, so one can argue for a (semi-)dynamic environment.</td></tr>
+								<tr><td>State and actions</td><td>Discrete</td><td>There is a finite deck and, in most formats, a finite set of bet sizes.</td></tr>
+								<tr><td>Agents</td><td>Multi-agent (competitive)</td><td>Opponents try to win the same chips and adapt to how the agent plays.</td></tr>
+							</table>
+
+							<p><b>3. Customer-service chatbot</b></p>
+
+							<table class="table">
+								<tr><th>PEAS</th><th>Description</th></tr>
+								<tr><td>Performance measure</td><td>Share of questions resolved correctly, customer satisfaction, no promises or refunds that break company policy</td></tr>
+								<tr><td>Environment</td><td>The website's chat, the customers, the knowledge base and the order database</td></tr>
+								<tr><td>Actuators</td><td>Text replies, and possibly actions such as issuing a refund</td></tr>
+								<tr><td>Sensors</td><td>The customer's typed messages, account and order data</td></tr>
+							</table>
+
+							<table class="table">
+								<tr><th>Dimension</th><th>Classification</th><th>Why</th></tr>
+								<tr><td>Observability</td><td>Partially observable</td><td>The bot sees the customer's words, not their actual intent or situation.</td></tr>
+								<tr><td>Determinism</td><td>Stochastic</td><td>Customers phrase things and react in unpredictable ways.</td></tr>
+								<tr><td>Episodes</td><td>Mostly episodic across tickets, sequential within a conversation</td><td>One customer's ticket does not affect the next one, but earlier messages in the same chat do matter.</td></tr>
+								<tr><td>Change</td><td>Dynamic</td><td>For example, the status of an order can change during the chat.</td></tr>
+								<tr><td>State and actions</td><td>Discrete</td><td>In practice there is a finite vocabulary and a finite set of actions.</td></tr>
+								<tr><td>Agents</td><td>Single-agent</td><td>This is the chatbot's own point of view. Modelling the customer as another agent with their own goals is also defensible.</td></tr>
+							</table>
+
+							<p><b>Why these classifications matter.</b> Each property tells you something about the agent
+							you need to build:</p>
+
+							<ul>
+								<li><b>Partially observable:</b> the agent needs memory or an estimate of what it cannot see,
+									such as the opponents' likely cards.</li>
+								<li><b>Stochastic:</b> it should choose actions by their expected outcome, and check what
+									actually happened.</li>
+								<li><b>Sequential:</b> it has to look ahead, not only pick what looks best right now.</li>
+								<li><b>Dynamic:</b> it must decide within a time limit and be ready to re-plan.</li>
+								<li><b>Continuous:</b> it needs control methods or a sensible discretisation, not just a
+									table of moves.</li>
+								<li><b>Multi-agent:</b> it should model what the others are likely to do.</li>
+							</ul>
+
+							<p><b>Check your own answer:</b> can the performance measure really be measured? Do the
+							actuators act on things in the environment, and do the sensors provide what the agent needs?
+							Is every one of the six classifications justified, not just stated?</p>
+
+						</div>
+					</div>
+				</div>
 
 				<!-- New exercise: Agents Ex1, Priority 1 -->
 
@@ -583,7 +681,105 @@ for episode in tqdm(range(n_episodes)):
 					</div>
 				</div>
 
-				
+				<div class="solution" data-target='collapse'>
+					<div class="solution__header">
+						<a data-toggle="collapse" class="solution__toggle">
+							<i class="fa fa-magic solution__icon"></i>
+							<h1 class="solution__heading">Example solution</h1>
+
+							<i class="fa fa-caret-down solution__arrow"></i>
+						</a>
+					</div>
+					<div class="collapse">
+						<div class="solution__body">
+
+							<p>Only the hyperparameters in the tutorial's training setup block change, e.g.:</p>
+
+							<pre>
+learning_rate = 0.001   # tutorial: 0.01; also try 0.5
+n_episodes = 100_000    # also try 1_000
+</pre>
+
+							<p>
+								<b>What the agent does.</b> The state is what the player can see: their own sum, the
+								dealer's visible card and whether they hold a usable ace. The actions are <i>stick</i> and
+								<i>hit</i>. The tutorial uses an &epsilon;-greedy rule: &epsilon; starts at 1.0 (purely
+								random play) and falls to 0.1. Because <code>epsilon_decay</code> is computed from
+								<code>n_episodes</code>, &epsilon; reaches 0.1 a little before the halfway point of
+								training, however long the training is.
+							</p>
+
+							<p><b>The update rule.</b> After every action, <code>agent.update()</code> does:</p>
+
+							<p style="text-align:center"><b>Q(s,a) &larr; Q(s,a) + &alpha;[r + &gamma; max<sub>a&prime;</sub> Q(s&prime;,a&prime;) &minus; Q(s,a)]</b></p>
+
+							<p>
+								Here &alpha; is <code>learning_rate</code> and &gamma; is the discount factor (0.95 in the
+								tutorial). When a game ends, the future term is 0, so the estimate moves towards +1, 0 or
+								&minus;1. This makes &alpha; easy to read: it is the share of the old estimate that is
+								replaced by the newest experience. Very roughly, an estimate "remembers" the last
+								1/&alpha; updates of that state&ndash;action pair.
+							</p>
+
+							<p>
+								<b>Our results</b> (average reward per game of the learned policy, played without
+								exploration; +1 win, &minus;1 loss):
+							</p>
+
+							<table class="table">
+								<tr><th>learning_rate</th><th>n_episodes</th><th>Avg. reward</th><th>Win / loss</th><th>&asymp; 1/&alpha;</th></tr>
+								<tr><td>0.01 (tutorial)</td><td>100 000</td><td>&minus;0.06</td><td>43% / 49%</td><td>100</td></tr>
+								<tr><td>0.001</td><td>100 000</td><td>&minus;0.08</td><td>42% / 50%</td><td>1000</td></tr>
+								<tr><td>0.5</td><td>100 000</td><td><b>&minus;0.16</b></td><td>39% / 54%</td><td>2</td></tr>
+								<tr><td>0.01</td><td>1 000</td><td>&minus;0.12</td><td>40% / 52%</td><td>100</td></tr>
+							</table>
+
+							<p>
+								Blackjack cannot be beaten in the long run: even the best strategy has a slightly negative
+								average (&asymp; &minus;0.05), so do not expect a positive reward. Also remember that the
+								averages come from simulated games. With the tutorial's 1,000 test games the uncertainty is
+								about &plusmn;0.03, so &minus;0.06 and &minus;0.08 are practically a tie, while the gap to
+								&minus;0.16 is larger than the noise.
+							</p>
+
+							<ul>
+								<li><b>0.001: slow but steady.</b> Each update moves an estimate only 0.1% of the way
+									towards the new target. Even after 100 updates, an estimate that started at 0 has covered
+									only about 10% of the distance. With 100 000 episodes the frequently visited states catch
+									up, so the policy ends up almost as good.</li>
+								<li><b>0.5: worst.</b> One game moves the estimate halfway to the new result. The cards are
+									random, so the same hand with the same action sometimes wins and sometimes loses. The
+									values keep jumping, and the preferred action can flip between stick and hit after a
+									single lucky or unlucky game.</li>
+								<li><b>1000 episodes: too little data.</b> The agent learns something (better than random),
+									but only a couple of thousand updates at most are spread over several hundred
+									state&ndash;action pairs. Many are seen only a few times or never. In a state it has never
+									visited, both values are still 0 and the agent simply sticks.</li>
+							</ul>
+
+							<p>
+								<b>Reading the plots.</b> The reward curve shows play <i>with</i> exploration, so it is a bit
+								worse than the final greedy policy. The training error is the temporal-difference error
+								(the bracket in the update rule), and the plot shows its moving average. The error of a
+								single hand stays large even for a good agent, because the hand ends in a win or a loss
+								while the estimate is an average. Positive and negative errors cancel, so what you can
+								expect is that the plotted average settles close to zero.
+							</p>
+
+							<p>
+								<b>Example answer to question 4.</b> A bigger learning rate did not mean faster or better
+								learning. With 0.001 the agent learned slowly but still reached a good policy after
+								100 000 games, while 0.5 gave the worst result because each random outcome overwrote half
+								of what had been learned before. The tutorial's 0.01 worked best. This is the same
+								trade-off as in gradient descent for logistic regression: a step that is too small makes
+								slow progress, and a step that is too large overshoots and oscillates. Here the randomness
+								of the cards makes large steps even more harmful.
+							</p>
+
+						</div>
+					</div>
+				</div>
+
 				<!-- New exercise: Agents Ex2, Priority 1 -->
 
 				<div class="exercise">
@@ -653,7 +849,112 @@ agent.run("What is 24 degrees Celsius in Fahrenheit?")
 					</div>
 				</div>
 
-				
+				<div class="solution" data-target='collapse'>
+					<div class="solution__header">
+						<a data-toggle="collapse" class="solution__toggle">
+							<i class="fa fa-magic solution__icon"></i>
+							<h1 class="solution__heading">Example solution</h1>
+
+							<i class="fa fa-caret-down solution__arrow"></i>
+						</a>
+					</div>
+					<div class="collapse">
+						<div class="solution__body">
+
+							<p>
+								Your traces will differ from ours, because the model's output varies. We used
+								Qwen2.5-Coder-3B on a CPU, where each step took 15&ndash;60 s.
+							</p>
+
+							<pre>
+from smolagents import CodeAgent, TransformersModel, tool
+
+model = TransformersModel(model_id="Qwen/Qwen2.5-Coder-3B-Instruct", max_new_tokens=400)
+
+@tool
+def celsius_to_fahrenheit(celsius: float) -&gt; float:
+    """Converts a temperature from Celsius to Fahrenheit.
+    Args:
+        celsius: the temperature in degrees Celsius
+    """
+    return celsius * 9 / 5 + 32
+
+# This agent has only our tool, and at most 5 steps
+agent = CodeAgent(tools=[celsius_to_fahrenheit], model=model, max_steps=5)
+agent.run("What is 24 degrees Celsius in Fahrenheit?")   # needs the tool
+agent.run("What is the capital of Finland?")             # does not
+</pre>
+
+							<p><b>How the pieces fit together:</b></p>
+
+							<ul>
+								<li><code>@tool</code> turns an ordinary function into a tool. The model does not read the
+									function body: it is told the function's name, its argument and return types and the
+									docstring. A clear docstring, including the <code>Args</code> section, is how the model
+									knows when the tool is useful.</li>
+								<li>A <code>CodeAgent</code> acts by writing short pieces of Python. Your tools are
+									functions that this code can call.</li>
+								<li><code>max_steps</code> is a budget that stops the loop if the model does not finish.</li>
+							</ul>
+
+							<p><b>Our traces:</b> (the first row is from the first agent, with
+							<code>add_base_tools=True</code>)</p>
+
+							<table class="table">
+								<tr><th>Question</th><th>What the agent did</th><th>Answer</th></tr>
+								<tr>
+									<td>118th Fibonacci number</td>
+									<td>Step 1: wrote its own loop <code>fibonacci(118)</code>, then <code>final_answer(...)</code></td>
+									<td>2 046 711 111 473 984 623 691 759 (correct, counting F(1) = F(2) = 1)</td>
+								</tr>
+								<tr>
+									<td>24 &deg;C in Fahrenheit</td>
+									<td>Step 1: <code>celsius_to_fahrenheit(celsius=24)</code>, then <code>final_answer(...)</code></td>
+									<td>75.2 (correct)</td>
+								</tr>
+								<tr>
+									<td>Capital of Finland</td>
+									<td>Did <b>not</b> call the temperature tool. Steps 1&ndash;4 tried <code>web_search</code>,
+										<code>wikipedia_search</code> and <code>import requests</code>: all blocked. Step 5
+										printed "Helsinki" but never called <code>final_answer</code>, so it stopped at
+										<code>max_steps</code> and gave a final summary answer.</td>
+									<td>"The capital of Finland is Helsinki."</td>
+								</tr>
+							</table>
+
+							<p><b>Why the traces look like this:</b></p>
+
+							<ul>
+								<li><b>Fibonacci.</b> No special tool is needed: writing a loop is exactly what code is good
+									at, and it is far more reliable than letting a language model guess the digits. If you
+									count 0 as the first number of the sequence, the 118th number is
+									F(117) = 1 264 937 032 042 997 393 488 322, which is also a valid answer.</li>
+								<li><b>Temperature.</b> The question matches the tool's description, so the model calls the
+									tool (24 &times; 9 / 5 + 32 = 75.2).</li>
+								<li><b>Capital of Finland.</b> The temperature tool is irrelevant, so it is correctly left
+									alone. The search tools the model tried do not exist for this agent, and
+									<code>import requests</code> fails because smolagents only lets the generated code import
+									an approved list of modules. This restriction is a safety measure, but not a complete
+									sandbox, so be careful about what you let an agent run on your computer.</li>
+								<li><b>Not finishing.</b> The model printed the right answer but did not call
+									<code>final_answer</code>, so the loop did not know it was done. Small local models often
+									do this. It is one of the failures discussed under <i>Why agentic loops fail</i>, and the
+									reason a step budget is needed.</li>
+							</ul>
+
+							<p>
+								<b>The loop (example answer).</b> The agent receives the task together with a list of its
+								tools and their descriptions. In each step the model writes a thought and a short piece of
+								Python code, the code runs, and its output or error comes back as an observation that the
+								model reads before the next step. This repeats until the code calls
+								<code>final_answer</code> or <code>max_steps</code> is reached. The model used our tool
+								only when the question matched the tool's description; for the capital question it never
+								called it, and after failing to find a search tool it fell back on its own knowledge.
+							</p>
+
+						</div>
+					</div>
+				</div>
 
 				<!-- New exercise: Agents Ex3, Priority 1 -->
 
@@ -817,7 +1118,74 @@ agent.run("What is 24 degrees Celsius in Fahrenheit?")
 				</div>
 
 
-				
+				<div class="solution" data-target='collapse'>
+					<div class="solution__header">
+						<a data-toggle="collapse" class="solution__toggle">
+							<i class="fa fa-magic solution__icon"></i>
+							<h1 class="solution__heading">Example solution</h1>
+
+							<i class="fa fa-caret-down solution__arrow"></i>
+						</a>
+					</div>
+					<div class="collapse">
+						<div class="solution__body">
+
+							<p>
+								You pick your own stories, so your answer will differ. For each story, name the pitfalls it
+								falls into, quote or describe the part that shows it, and suggest a concrete fix. Kapoor
+								and Narayanan group their 18 pitfalls into four families; here are some common ones from
+								each. The example phrases are invented.
+							</p>
+
+							<table class="table">
+								<tr><th>Pitfall (number in the list)</th><th>Example</th><th>Why it misleads</th><th>Fix</th></tr>
+								<tr><th colspan="4">Flawed human&ndash;AI comparison</th></tr>
+								<tr><td>Attributing agency to AI (1)</td><td>"AI decides who gets a loan"</td><td>Hides the people who chose to use the system and are responsible for it</td><td>Name the people and company who built and use the system</td></tr>
+								<tr><td>Suggestive imagery (2)</td><td>A humanoid robot photo for a statistics model</td><td>Suggests a thinking machine with a body</td><td>Show the real product or the people affected</td></tr>
+								<tr><td>Comparison with human intelligence or skills (3, 4)</td><td>"AI that thinks like a doctor"</td><td>A narrow task is presented as the whole job</td><td>Say which narrow task was tested and how</td></tr>
+								<tr><th colspan="4">Hyperbolic, incorrect or non-falsifiable claims</th></tr>
+								<tr><td>Hyperbole (5)</td><td>"Revolutionary", "will change everything"</td><td>Excitement replaces evidence</td><td>State what was actually measured</td></tr>
+								<tr><td>Unjustified claims about future progress (7)</td><td>"Soon it will replace teachers"</td><td>Speculation is read as a forecast</td><td>Separate what works now from what someone hopes for</td></tr>
+								<tr><th colspan="4">Uncritically platforming those with self-interest</th></tr>
+								<tr><td>Company spokespeople as neutral parties (11)</td><td>Only quotes from the vendor's CEO</td><td>The source gains from a positive story</td><td>Add independent experts</td></tr>
+								<tr><th colspan="4">Limitations not addressed</th></tr>
+								<tr><td>No discussion of potential limitations (13)</td><td>A lab result presented as ready for use</td><td>Readers cannot judge the risks</td><td>Discuss where it fails and who checked it</td></tr>
+								<tr><td>Performance numbers without uncertainty or caveats (17)</td><td>"99% accurate"</td><td>The number means little without knowing how it was measured</td><td>Give the baseline, dataset, error types and uncertainty</td></tr>
+							</table>
+
+							<p>
+								<b>Why "99% accurate" can be empty.</b> Suppose 1 in 100 skin spots is cancerous. A program
+								that always answers "no cancer" is 99% accurate and misses every single case. To judge a
+								system you need to know how many true cases it finds and how many false alarms it raises.
+							</p>
+
+							<p><b>Worked example (an invented story).</b> A headline says: <i>"Revolutionary AI diagnoses
+							skin cancer better than doctors"</i>. The article has a photo of a robot with a stethoscope
+							and says: <i>"The system is 99% accurate, says the company's CEO, and will soon replace
+							dermatologists."</i></p>
+
+							<table class="table">
+								<tr><th>In the story</th><th>Pitfall</th><th>Fix</th></tr>
+								<tr><td>"Revolutionary"</td><td>Hyperbole (5)</td><td>Drop the word and report the result</td></tr>
+								<tr><td>"Diagnoses ... better than doctors"</td><td>Comparison with human skills (4)</td><td>Say that it sorted photographs, which is only one part of a diagnosis</td></tr>
+								<tr><td>Robot with a stethoscope</td><td>Suggestive imagery (2)</td><td>Show the actual app and the kind of photo it analyses</td></tr>
+								<tr><td>"99% accurate"</td><td>Numbers without caveats (17)</td><td>Report missed cancers, false alarms, who was in the test data and the uncertainty</td></tr>
+								<tr><td>Only the CEO is quoted</td><td>Spokesperson as neutral party (11)</td><td>Ask dermatologists and researchers with no stake in the company</td></tr>
+								<tr><td>"Will soon replace dermatologists"</td><td>Unjustified claim about the future (7)</td><td>Remove it, or present it clearly as the company's hope</td></tr>
+								<tr><td>Nothing about failures</td><td>No limitations (13)</td><td>Say, for example, whether it was tested in clinics and on different skin tones</td></tr>
+							</table>
+
+							<p>
+								<b>A fairer version:</b> "In a test run by its developer, software that sorts photographs
+								of skin spots found most of the cancers in the test images but also raised false alarms. It
+								has not yet been tested in clinics or by independent researchers, and it is not known how
+								well it works for different skin tones. Dermatologists say it might help decide who should
+								be examined first, but it cannot replace an examination."
+							</p>
+
+						</div>
+					</div>
+				</div>
 
 				<!-- Exercis 6.1 -->
 
@@ -923,7 +1291,53 @@ agent.run("What is 24 degrees Celsius in Fahrenheit?")
 				</div>
 
 
-				
+				<div class="solution" data-target='collapse'>
+					<div class="solution__header">
+						<a data-toggle="collapse" class="solution__toggle">
+							<i class="fa fa-magic solution__icon"></i>
+							<h1 class="solution__heading">Example solution</h1>
+
+							<i class="fa fa-caret-down solution__arrow"></i>
+						</a>
+					</div>
+					<div class="collapse">
+						<div class="solution__body">
+
+							<p>
+								Here is one example on topic 1; your arguments will differ. Notice that each turn answers
+								the one before it instead of just repeating a position.
+							</p>
+
+							<p><b>Example (topic 1: who owns AI-generated art?)</b></p>
+
+							<table class="table">
+								<tr><th>#</th><th>Who</th><th>Argument</th><th>What the turn does</th></tr>
+								<tr><td>1</td><td><b>A</b></td><td>The user who wrote the prompt should own the image: they had the idea and made the choices.</td><td>Opens with a claim and a reason</td></tr>
+								<tr><td>2</td><td><b>B</b></td><td>A prompt is like ordering from a painter; the client does not become the author. Copyright protects human creative expression, and here the expression comes from the model.</td><td>Challenges the claim with an analogy</td></tr>
+								<tr><td>3</td><td><b>A</b></td><td>Users often iterate on hundreds of prompts and edit the result. That selection and editing is creative work, far more than placing an order.</td><td>Shows where the analogy does not fit</td></tr>
+								<tr><td>4</td><td><b>B</b></td><td>Then protect the edits, not the generated parts. The US Copyright Office has taken this line: prompts alone are generally not enough, but human-authored contributions can be protected.</td><td>Concedes part of the point and narrows it</td></tr>
+								<tr><td>5</td><td><b>A</b></td><td>Without protection, nobody can reliably sell or license AI-assisted work, which hurts new artists who use these tools.</td><td>Adds a practical consequence</td></tr>
+								<tr><td>6</td><td><b>B</b></td><td>The models were trained on millions of artworks without permission. If anyone deserves rights or payment, it is those artists.</td><td>Brings in a stakeholder who was missing</td></tr>
+								<tr><td>7</td><td><b>A</b></td><td>Humans also learn from other people's work; learning a style is not copying.</td><td>Defends training with an analogy</td></tr>
+								<tr><td>8</td><td><b>B</b></td><td>A model can imitate a living artist's style in seconds, at huge scale, and compete with them directly. That is different from one person learning.</td><td>Attacks the analogy: scale and competition</td></tr>
+								<tr><td>9</td><td><b>A</b></td><td>Then the fix is licensing or an opt-out for training data, not denying rights to all AI-assisted work.</td><td>Proposes a compromise</td></tr>
+								<tr><td>10</td><td><b>B</b></td><td>Agreed that training data needs consent or payment. Until that exists, purely generated images should stay in the public domain.</td><td>Accepts part of it and adds a condition</td></tr>
+							</table>
+
+							<p>
+								<b>Where the debate ended up.</b> Both sides now agree that the people whose work was used
+								for training should be asked or paid, and that human editing deserves protection. They
+								still disagree about images that are generated without much human contribution. This is
+								what the exercise means by "doing ethics": the positions become more precise through
+								dialogue, even without full agreement. The main values at stake are credit for creative
+								work, consent, incentives to create, and who bears the harm when a new technology competes
+								with the people it learned from. Note that copyright law differs between countries, so the
+								legal answer is not the same everywhere.
+							</p>
+
+						</div>
+					</div>
+				</div>
 
 				<!-- Exercis 6.2 -->
 
@@ -973,7 +1387,100 @@ agent.run("What is 24 degrees Celsius in Fahrenheit?")
 					</div>
 				</div>
 
-				
+				<div class="solution" data-target='collapse'>
+					<div class="solution__header">
+						<a data-toggle="collapse" class="solution__toggle">
+							<i class="fa fa-magic solution__icon"></i>
+							<h1 class="solution__heading">Example solution</h1>
+
+							<i class="fa fa-caret-down solution__arrow"></i>
+						</a>
+					</div>
+					<div class="collapse">
+						<div class="solution__body">
+
+							<p><b>Model essay</b></p>
+
+							<p>
+								<b>Is this a high-risk system?</b> Rite Aid's system compared the faces of shoppers with a
+								database of "persons of interest" to find out who they were. This is <i>remote biometric
+								identification</i>, which the AI Act lists as <b>high-risk</b> (Annex III, point 1(a)). Two
+								parties therefore have duties: the <i>provider</i>, who develops the system and places it
+								on the market (here the vendors), and the <i>deployer</i>, who uses it (Rite Aid). Each of
+								the failures in the case can be linked to one of these duties.
+							</p>
+
+							<p>
+								<b>Many false matches, falling disproportionately on people of colour.</b> The provider
+								must use training, validation and test data that are relevant and representative, and must
+								examine them for bias (data governance, Art. 10). The system must reach an appropriate level
+								of accuracy and robustness, and the accuracy has to be stated in the instructions for use
+								(Art. 15). Unequal error rates could then be found before the system reached any store, and
+								Rite Aid would have known what error rates to expect.
+							</p>
+
+							<p>
+								<b>Poor images in the database.</b> The pictures were often low-quality CCTV frames and
+								phone photos. Risk management (Art. 9) requires the provider to identify and reduce
+								foreseeable risks over the whole life of the system, including foreseeable misuse such as
+								feeding it poor images. The deployer must make sure that the input data it controls is
+								relevant and sufficiently representative for the intended purpose (Art. 26(4)). A database
+								built from blurry pictures would not meet this standard.
+							</p>
+
+							<p>
+								<b>Staff acted on alerts without checking.</b> Human oversight (Art. 14) means that trained
+								people must understand the limits of the system, be able to overrule it and be aware of
+								<i>automation bias</i>, the tendency to trust a machine too much. For remote biometric
+								identification the rule is stricter: no action may be taken on a match unless at least two
+								competent, trained and authorised persons have verified it separately (Art. 14(5)). Under
+								this rule, nobody should have been searched or accused on the basis of an alert alone.
+							</p>
+
+							<p>
+								<b>Customers were not told, and staff were discouraged from telling them.</b> Deployers
+								must inform people that they are subject to a high-risk system that makes or assists
+								decisions about them (Art. 26(11)). People could then ask about a match and contest it. In
+								addition, the GDPR already requires a legal basis for processing biometric data.
+							</p>
+
+							<p>
+								<b>The harm continued unnoticed.</b> The system must keep logs (Art. 12): for this kind of
+								system they include when it was used, which database was searched, which input led to a
+								match and who verified the result. The deployer must keep the logs it controls for at least
+								six months, monitor the system and report problems to the provider (Art. 26), and the
+								provider must run post-market monitoring and report serious incidents (Art. 72&ndash;73).
+								Before use, the system also needs a conformity assessment and registration in an EU
+								database (Art. 43 and 49). A pattern of false accusations would be much harder to miss.
+							</p>
+
+							<p>
+								<b>What the Act would not do.</b> It would not ban such a system in shops. The bans in
+								Art. 5 concern other practices, such as real-time identification in public places for law
+								enforcement, or building face databases by untargeted collection of images from the
+								internet or CCTV. Rules also only help if they are followed and enforced: two people who
+								confirm every alert without really looking would add little. And no rule can bring the
+								number of false matches to zero.
+							</p>
+
+							<p>
+								<b>Conclusion.</b> The AI Act would have required testing for bias and accuracy before
+								deployment, real human verification before acting on a match, informing customers and
+								monitoring the system in use. Together these would likely have prevented most of the false
+								accusations, and made the remaining ones visible and open to challenge.
+							</p>
+
+							<p>
+								<b>About timing.</b> The case took place in the United States, so this is a "what if" about
+								a similar system used in the EU. The obligations for this kind of high-risk system apply
+								from 2 December 2027: a 2026 amendment (the "AI Omnibus") postponed them from August 2026.
+								The GDPR applies already.
+							</p>
+
+						</div>
+					</div>
+				</div>
+
 				<!-- Exercis 6.3 -->
 
 
